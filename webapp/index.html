@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Belyash Bot — Мастер</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+:root{--card:#111214;--card2:#0c0d0f;--line:#26282c;--line2:#1f2124;--mut:#8f9196;--green:#3ee37a;--amber:#f5b50a;--red:#ff5a5f;
+  --mono:ui-monospace,"Roboto Mono","SF Mono",Menlo,Consolas,monospace;--c:#3ee37a}
+html,body{background:#000;color:#fff;min-height:100%;font-family:Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button{font-family:inherit;cursor:pointer}
+.glow{position:fixed;inset:0 0 auto 0;height:260px;pointer-events:none;background:linear-gradient(180deg,rgba(30,110,55,.38),rgba(10,40,20,.16) 55%,transparent)}
+main{position:relative;padding:14px 16px 0}
+
+.project{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:20px;
+  background:linear-gradient(100deg,#2b9a4f,#1f6e38 55%,#17512a);border:1px solid #3a8a56;box-shadow:0 6px 24px rgba(20,90,45,.25)}
+.tile{width:36px;height:36px;border-radius:12px;background:#12361f;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none;overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover}
+.project .t{flex:1;min-width:0}
+.project b{display:block;font-size:15px;letter-spacing:.6px;font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project small{display:block;margin-top:2px;font-size:13.5px;color:#c9e9d3;letter-spacing:1.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+.project small.empty{font-family:inherit;opacity:.75}
+.pill{background:#0f2e1a;border-radius:14px;padding:0 11px;height:24px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.segs{display:flex;gap:4px;margin:18px 2px 0}
+.segs i{flex:1;height:4px;border-radius:2px;background:#2b2b2b;transition:background .3s}.segs i.on{background:#2fe06b}
+
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin-top:22px;gap:10px}
+.eyebrow{font-size:13px;color:#7d7f84}
+h1{font-size:28px;line-height:1.15;font-weight:700;margin-top:2px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.badge{flex:none;margin-top:2px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:15px;font-size:14px;font-weight:600;color:var(--amber);background:#241c07;border:1px solid #5e4a12;transition:.25s}
+.badge i{width:11px;height:11px;border-radius:50%;background:var(--amber)}
+.badge.ok{color:var(--green);background:#0b2214;border-color:#1d5a33}.badge.ok i{background:var(--green)}
+.sub{margin-top:6px;font-size:15px;color:#9a9ca1;line-height:1.35}
+.note{margin:14px 6px 0;font-size:14.5px;color:#8f9196;line-height:1.5}
+.err{margin:10px 6px 0;font-size:13.5px;color:var(--red)}.okm{margin:10px 6px 0;font-size:13.5px;color:var(--green)}
+
+.card{margin-top:16px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:14px 12px}
+.card>.row+.row,.card>.sep{border-top:1px solid var(--line2)}
+.ico{width:32px;height:32px;border-radius:10px;background:#12301f;color:var(--green);display:grid;place-items:center;flex:none;overflow:hidden}
+.ico svg{width:18px;height:18px}.ico.g{background:#1c1d20;color:#d0d1d4}
+.fb{flex:1;min-width:0}
+.fb label{display:block;font-size:12.5px;color:#9a9ca1;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb .tt{font-size:16.5px;color:#e6e7e9;font-weight:500}
+.fb .ss{font-size:14px;color:#8f9196;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.inwrap{position:relative}
+input.in{width:100%;background:transparent;color:#d6d7da;border:1px solid #2c2e33;border-radius:13px;padding:3px 9px;height:30px;font:14.5px/1 var(--mono);letter-spacing:1px;outline:none;transition:border-color .15s}
+input.in:focus{border-color:#fff;color:#fff}input.in::placeholder{color:#4a4c51}
+input.in.pl{font-family:inherit;letter-spacing:0;font-size:16px}
+.count{flex:none;font-size:20px;font-weight:600;color:#e6e7e9}
+.btn-w{flex:none;height:42px;padding:0 17px;border:0;border-radius:21px;background:#fff;color:#111;font-weight:700;font-size:14.5px}
+.btn-w:active,.btn-d:active,.main:active{opacity:.8}
+.btn-sm{margin:14px 0 0;height:44px;padding:0 24px;border:0;border-radius:22px;background:#fff;color:#111;font-weight:700;font-size:16px}
+.btn-d{flex:none;height:42px;padding:0 15px;border-radius:21px;background:#1b1c1f;border:1px solid #3a3c40;color:#fff;font-weight:700;font-size:14.5px}
+.circ{flex:none;width:46px;height:46px;border-radius:50%;background:#1b1c1f;border:1px solid #33353a;color:#fff;display:grid;place-items:center}
+.circ svg{width:20px;height:20px}
+.shake{animation:shake .35s}@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+.hint{margin-top:14px;border-radius:22px;background:var(--card2);border:1px solid var(--line2);overflow:hidden}
+.hint-h{display:flex;align-items:center;gap:12px;padding:13px 14px;font-size:16px;color:#d9dadc;cursor:pointer;user-select:none}
+.hint-b{display:none;padding:2px 16px 16px;color:#9a9ca1;font-size:14.5px;line-height:1.55}.hint.open .hint-b{display:block}
+.tbl{margin-top:14px;padding:10px 14px;border-radius:16px;background:#0a0b0d;border:1px solid #222427;font-size:15px}
+.tbl div{display:flex;gap:18px;align-items:center;padding:4px 0}.tbl span{color:#8c8e92;min-width:62px}
+.tbl em{font-style:normal;color:#e8e9eb;font-family:var(--mono);font-size:14.5px}.tbl em.hl{background:#3ee37a;color:#06220f;border-radius:7px;padding:2px 8px;font-weight:500}
+.host .ico{width:40px;height:40px;border-radius:14px}.host .ico svg{width:20px;height:20px}
+.host b{display:block;white-space:nowrap;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.host small{display:block;white-space:nowrap;margin-top:2px;font-size:13.5px;color:#8f9196}
+
+.pv{margin-top:16px;border-radius:30px;padding:20px 20px 18px;height:250px;display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(circle at 80% 18%,rgba(255,255,255,.12),transparent 40%),linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 38%,#000) 62%,color-mix(in srgb,var(--c) 18%,#000));
+  border:1px solid color-mix(in srgb,var(--c) 70%,#000)}
+.pv .top{display:flex;justify-content:space-between;font-size:13px;letter-spacing:2px;color:rgba(255,255,255,.78);font-weight:500}
+.pv .nm{font-size:38px;font-weight:800;letter-spacing:-.5px;text-transform:uppercase;line-height:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv .nm span{color:color-mix(in srgb,var(--c) 22%,#fff);opacity:.95}
+.pv .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:14px;overflow:hidden}.pv .bar i{display:block;height:100%;width:80%;background:#fff;border-radius:4px}
+.pv .bt{display:flex;justify-content:space-between;margin-top:10px;font-size:15px;color:rgba(255,255,255,.85)}
+.colors{display:flex;gap:6px;margin-top:2px}
+.colors button{flex:1;max-width:40px;aspect-ratio:1;border-radius:50%;border:3px solid #000}
+.colors button.sel{box-shadow:0 0 0 3px #fff}
+
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+.pr{position:relative;text-align:left;padding:14px 12px;border-radius:22px;background:#0f1012;border:1px solid var(--line);color:#fff;min-height:112px}
+.pr b{display:block;font-size:15.5px;font-weight:600}.pr small{display:block;margin-top:6px;font-size:13px;color:#8f9196;line-height:1.5}
+.pr.sel{border:2px solid #3ee37a;box-shadow:0 0 18px rgba(62,227,122,.25)}.pr.sel:after{content:"";position:absolute;right:14px;top:14px;width:10px;height:10px;border-radius:50%;background:#3ee37a}
+.sl{display:flex;align-items:center;gap:12px;padding:14px 12px}
+.val{flex:none;min-width:84px;text-align:right;font-size:21px;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:5px;margin:10px 0 2px;outline:none;
+  background:linear-gradient(90deg,#3ee37a var(--p,0%),#2b2b2d var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#3ee37a;border:0}
+.stp{flex:none;display:flex;align-items:center;border:1px solid #2c2e33;border-radius:14px;background:#0e0f11;height:42px}
+.stp button{width:32px;height:100%;background:none;border:0;color:#d6d7da;font-size:24px}
+.stp span{min-width:24px;text-align:center;font-size:19px;font-weight:600}
+.sw{flex:none;width:50px;height:30px;border-radius:15px;background:#2b2b2e;position:relative;border:0;transition:.2s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:#3ee37a}.sw.on:after{left:23px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding:4px;border-radius:22px;background:#0f1012;border:1px solid var(--line)}
+.tabs button{height:44px;border-radius:18px;border:1px solid transparent;background:none;color:#9a9ca1;font-size:16.5px;font-weight:500}
+.tabs button.on{background:#222324;color:#fff;border-color:#34363a}
+.sec{margin:16px 8px 0;font-size:14px;color:#7d7f84}.sec+.card{margin-top:8px}
+
+.edit{flex:none;width:48px;height:48px;border-radius:50%;background:#16171a;border:1px solid #2f3136;color:#e6e7e9;display:grid;place-items:center}.edit svg{width:20px;height:20px}
+.big-t{font-size:40px;font-weight:700;letter-spacing:-.5px;margin-top:2px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-left:8px;vertical-align:-1px}
+.ring{position:relative;width:180px;height:180px;margin:34px auto 0}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%}.ring .pc{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;font-weight:700}
+.stg{display:flex;align-items:center;gap:14px;padding:18px 20px}
+.stg+.stg{border-top:1px solid var(--line2)}
+.stg .ind{flex:none;width:33px;height:33px;border-radius:50%;border:4px solid #2a2b2e;display:grid;place-items:center}
+.stg.cur .ind{border-color:#3ee37a}.stg.done .ind{background:#3ee37a;border-color:#3ee37a;color:#06220f}
+.stg .ind svg{width:18px;height:18px}
+.stg b{flex:1;font-size:19px;font-weight:500;color:#4a4c51}.stg.cur b,.stg.done b{color:#fff}
+.stg em{font-style:normal;font-family:var(--mono);font-size:14px;color:#6d6f74;text-align:right}
+.num{flex:none;width:44px;height:44px;border-radius:14px;background:#1c1d20;color:#d6d7da;display:grid;place-items:center;font-weight:600;font-size:18px}
+.todo{flex:1;font-size:18px;line-height:1.3;color:#e8e9eb}
+
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#000 35%)}
+.main{width:100%;height:44px;border:0;border-radius:16px;background:#fff;color:#000;font-weight:700;font-size:16px;display:grid;place-items:center}
+.spin{width:24px;height:24px;border-radius:50%;border:3px solid #111;border-top-color:transparent;animation:r .8s linear infinite;display:none}
+.main.load .lbl{display:none}.main.load .spin{display:block}@keyframes r{to{transform:rotate(360deg)}}
+.enter{animation:enter .28s ease both}.enter.back{animation-name:enterb}
+@keyframes enter{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}@keyframes enterb{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<main id="app"></main>
+<div class="bottom" id="bottom"><button class="main" id="next" type="button"><span class="lbl" id="nextLbl">Дальше</span><span class="spin"></span></button></div>
+<input type="file" id="file" accept="image/png,image/jpeg" style="display:none">
+
+<script>
+const HOSTING_URL = __HOSTING_URL__;   // ← ссылка на хостинг для кнопки «Где взять» (задаётся в /admin)
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#000000"); tg.setBackgroundColor("#000000");
+  tg.setBottomBarColor && tg.setBottomBarColor("#000000"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
+
+/* ---------- иконки ---------- */
+const P = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  server: P('<rect x="3.5" y="3.5" width="17" height="7" rx="2.5"/><rect x="3.5" y="13.5" width="17" height="7" rx="2.5"/><circle cx="7.5" cy="7" r=".7" fill="currentColor"/><circle cx="7.5" cy="17" r=".7" fill="currentColor"/>'),
+  key: P('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),
+  user: P('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/>'),
+  globe: P('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
+  db: P('<ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>'),
+  eye: P('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  eyeoff: P('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1"/>'),
+  help: P('<circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2.9-1.2 1.7"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/>'),
+  play: P('<path d="M8 5.5v13l11-6.5z"/>'),
+  tag: P('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1" fill="currentColor"/>'),
+  drop: P('<path d="M12 3.5c3.5 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2.5-6 6-10z"/>'),
+  gift: P('<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-3.5-5 0M12 8c2-4 6-3.5 5 0"/>'),
+  upload: P('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'),
+  link: P('<path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/>'),
+  file: P('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),
+  star: P('<path d="M12 3.5l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.9l6-.9z"/>'),
+  chart: P('<path d="M5 20V12M10 20V6M15 20V10M20 20V14"/>'),
+  dollar: P('<circle cx="12" cy="12" r="9"/><path d="M14.5 9c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v1.5M12 16.5V18"/>'),
+  plane: P('<path d="M21 4L3 11l6 2.5L11 20l3-4.5L19 19z"/>'),
+  vk: P('<path d="M3 7c.3 5 3 9 8 9h1.5v-3c2 .3 3.2 1.8 4 3H19c-1-2.2-2.3-3.5-3.5-4 1.2-.7 2.8-2.2 3.3-5h-2.5c-.5 1.8-1.7 3.2-3.3 3.5V7H10v4.5C8 11 6.5 9.5 5.5 7z"/>'),
+  pen: P('<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/>'),
+  crown: P('<path d="M3.5 8l4 4 4.5-6 4.5 6 4-4-1.5 10h-14z"/>'),
+  check: P('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  lock: P('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+};
+
+/* ---------- проверки ---------- */
+const validHost = h => /^\d+\.\d+\.\d+\.\d+$/.test(h) ? h.split(".").every(n => +n <= 255) : /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(h);
+const splitPort = v => { const m = v.match(/^(.+):(\d{1,5})$/); return m ? {host: m[1], port: +m[2]} : {host: v, port: null}; };
+const chkServer = v => { const {host, port} = splitPort(v); return (!port || port < 1 || port > 65535 || !validHost(host)) ? "Нужен адрес с портом: 185.207.214.14:4233" : null; };
+const chkHost = (v, local) => { const {host, port} = splitPort(v);
+  if (local && /^(localhost|127\.0\.0\.1)$/.test(host) && port === null) return null;
+  return (!validHost(host) || (port !== null && (port < 1 || port > 65535))) ? "Нужен адрес хоста: 185.207.214.14 или ftp.example.com" : null; };
+const chkLogin = v => /^\S{1,64}$/.test(v) ? null : "Логин — одним словом, без пробелов (до 64 символов)";
+const chkPass = v => (v.length >= 1 && v.length <= 128) ? null : "Пароль должен быть от 1 до 128 символов";
+const NICK = /^[A-Za-z][A-Za-z0-9]*_[A-Za-z][A-Za-z0-9]*$/;
+
+/* ---------- состояние ---------- */
+const COLORS = ["#3ee37a", "#2cc4d6", "#4a7cff", "#b57cff", "#ff5a68", "#f5b50a", "#ffffff"];
+const PRESETS = {
+  std: ["Стандарт", "для большинства", {donate: 10000, money: 80, vip: true, vipLevel: 1, level: 1}],
+  rich: ["Щедрый", "быстрый старт", {donate: 50000, money: 300, vip: true, vipLevel: 3, level: 10}],
+  hard: ["Хардкор", "всё с нуля", {donate: 0, money: 0, vip: false, vipLevel: 1, level: 1}],
+};
+const S = {server: "", name: "", color: COLORS[0], preset: "std", ...PRESETS.std[2],
+  links: {tg: {on: false, v: ""}, vk: {on: false, v: ""}, site: {on: false, v: ""}}, owner: "", icon: null,
+  mode: "bot", ftp_host: "", ftp_login: "", ftp_pass: "", db_host: "127.0.0.1", db_login: "", db_pass: "", db_name: "", pma: ""};
+const META = [["Сервер", "Куда будут подключаться игроки"], ["Оформление", "Как проект увидят игроки"], ["Старт игрока", "Что новичок получит при первом входе"],
+  ["Ссылки", "Покажем игрокам в меню и сообщениях"], ["Владелец", "Кто получит права главного админа"], ["Хостинг", "Бот сам зальёт мод и базу"]];
+const N = META.length, REVIEW = 6, BUILD = 7, DONE = 8;
+let view = 0, fromReview = false, busy = false, showPass = false, pollT = null, result = null;
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const haptic = t => { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+const nameShow = () => (S.name.trim() || "МОЙ ПРОЕКТ").toUpperCase();
+
+function linkErr(k) { const l = S.links[k]; return l.on && !l.v.trim() ? "Укажи ссылку или выключи переключатель" : null; }
+function dbErr() {
+  return (S.db_host ? chkHost(S.db_host.trim(), true) : "Укажи хост базы") || (S.db_login ? chkLogin(S.db_login) : "Укажи логин базы") ||
+    (S.db_pass ? chkPass(S.db_pass) : "Укажи пароль базы") || (S.db_name ? chkLogin(S.db_name) : "Укажи имя базы");
+}
+function ftpErr() {
+  return (S.ftp_host ? chkHost(S.ftp_host.trim()) : "Укажи FTP-хост") || (S.ftp_login ? chkLogin(S.ftp_login) : "Укажи FTP-логин") || (S.ftp_pass ? chkPass(S.ftp_pass) : "Укажи FTP-пароль");
+}
+function stepErr(i) {
+  if (i === 0) return S.server.trim() ? chkServer(S.server.trim()) : "Поле не заполнено";
+  if (i === 1) return S.name.trim() ? null : "Введи название проекта";
+  if (i === 3) return linkErr("tg") || linkErr("vk") || linkErr("site");
+  if (i === 4) return NICK.test(S.owner.trim()) && S.owner.trim().length <= 24 ? null : "Ник в формате Имя_Фамилия, латиницей";
+  if (i === 5) return S.mode === "archive" ? null : (ftpErr() || dbErr());
+  return null;
+}
+
+/* ---------- отрисовка ---------- */
+function projectHeader() {
+  const tile = S.icon ? `<img src="${S.icon}">` : esc(S.name.trim()[0] || "B");
+  return `<section class="project"><div class="tile" id="tile">${tile}</div><div class="t"><b id="pname">${esc(nameShow())}</b>
+    <small id="paddr" class="${S.server.trim() ? "" : "empty"}">${esc(S.server.trim() || "адрес не указан")}</small></div><div class="pill">${view + 1}/${N}</div></section>
+    <div class="segs">${META.map((_, k) => `<i class="${k <= view ? "on" : ""}"></i>`).join("")}</div>`;
+}
+const head = (eyebrow, title, sub, badge) => `<div class="head"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1></div>${badge}</div>${sub ? `<p class="sub">${sub}</p>` : ""}`;
+const badgeHtml = ok => `<span class="badge ${ok ? "ok" : ""}" id="badge"><i></i><span>${ok ? "Готово" : "Нужно"}</span></span>`;
+
+function hint(title, text, rows) {
+  return `<div class="hint" id="hint"><div class="hint-h" data-act="hint"><div class="ico g">${I.help}</div><span>${esc(title)}</span></div>
+    <div class="hint-b"><div>${esc(text)}</div>${rows ? `<div class="tbl">${rows.map(r => `<div><span>${esc(r[0])}</span><em class="${r[2] ? "hl" : ""}">${esc(r[1])}</em></div>`).join("")}</div>` : ""}</div></div>`;
+}
+const field = (icon, label, key, ph, opts = {}) => `<div class="row"><div class="ico">${I[icon]}</div><div class="fb"><label>${esc(label)}</label>
+  <div class="inwrap"><input class="in" data-k="${key}" type="${opts.secret && !showPass ? "password" : "text"}" placeholder="${esc(ph)}" value="${esc(S[key])}"
+  autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${opts.max ? `maxlength="${opts.max}"` : ""}></div></div>${opts.after || ""}</div>`;
+
+function body0() {
+  return `<div class="card" id="fcard"><div class="row"><div class="ico">${I.server}</div><div class="fb"><label>Адрес сервера с портом</label>
+    <div class="inwrap"><input class="in" data-k="server" placeholder="185.207.214.14:4233" value="${esc(S.server)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div></div>
+    <button class="btn-w" data-act="checksrv" type="button">Проверить</button></div></div><div id="msg"></div>
+    ${hint("Где взять адрес", "Открой свой сервер на хостинге. На главной странице найди строку «Адрес» и скопируй её целиком вместе с портом.", [["Статус", "Запущен"], ["Адрес", "185.207.214.14:4233", 1], ["Слоты", "50"]])}
+    <div class="card host"><div class="row"><div class="ico g">${I.play}</div><div class="fb"><b>Сервера ещё нет?</b><small>Хостинг за 25 ₽ в месяц</small></div><button class="btn-d" data-act="hosting" type="button">Где взять</button></div></div>`;
+}
+function previewHtml() {
+  const w = nameShow().split(" "), rest = w.slice(1).join(" ");
+  return rest ? `${esc(w[0])} <span>${esc(rest)}</span>` : esc(w[0]);
+}
+function body1() {
+  return `<div class="pv" id="pv" style="--c:${S.color}"><div class="top"><span>ЗАГРУЗКА</span><span>CRMP MOBILE</span></div>
+    <div><div class="nm" id="pvname">${previewHtml()}</div><div class="bar"><i></i></div><div class="bt"><span>Подключение</span><span id="pvip">${esc(S.server.trim())}</span></div></div></div>
+    <div class="card"><div class="row"><div class="ico">${I.tag}</div><div class="fb"><label>Название проекта</label><div class="inwrap"><input class="in pl" data-k="name" maxlength="22" placeholder="BLACK RUSSIA" value="${esc(S.name)}" autocomplete="off" spellcheck="false"></div></div><div class="count" id="cnt">${S.name.length}/22</div></div>
+      <div class="row" style="align-items:flex-start"><div class="ico" style="margin-top:2px">${I.drop}</div><div class="fb"><label>Цвет проекта</label><div class="colors">${COLORS.map(c => `<button type="button" data-act="color" data-v="${c}" class="${c === S.color ? "sel" : ""}" style="background:${c}"></button>`).join("")}</div></div></div></div>
+    <p class="note">Первое слово станет цветом проекта, второе останется белым. Название попадёт в список серверов, чат и диалоги игры.</p>
+    <div class="card"><div class="row"><div class="ico">${I.drop}</div><div class="fb"><div class="tt">Иконка приложения</div><div class="ss">${S.icon ? "Загружена" : "PNG или JPG, лучше квадрат"}</div></div><button class="btn-w" data-act="icon" type="button">${S.icon ? "Заменить" : "Загрузить"}</button></div>
+      <div class="row"><div class="ico g">${I.lock}</div><div class="fb"><div class="tt" style="color:#8f9196">Свой фон и логотип</div><div class="ss">Доступно в PRO и ULTRA</div></div><span class="badge" style="color:#9a9ca1;background:#1b1c1f;border-color:#34363a"><i style="background:#9a9ca1"></i>PRO</span></div></div>`;
+}
+const slider = (icon, label, key, min, max, step, show) => `<div class="sl"><div class="ico">${I[icon]}</div><div class="fb"><label style="font-size:18px;color:#e6e7e9;margin:0">${label}</label>
+  <input type="range" data-slider="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}" style="--p:${(S[key] - min) / (max - min) * 100}%"></div><div class="val" id="v_${key}">${show(S[key])}</div></div>`;
+const stepper = (key, min, max) => `<div class="stp"><button type="button" data-act="dec" data-k="${key}" data-min="${min}">−</button><span id="s_${key}">${S[key]}</span><button type="button" data-act="inc" data-k="${key}" data-max="${max}">+</button></div>`;
+function body2() {
+  return `<div class="presets">${Object.entries(PRESETS).map(([k, [t, s]]) => `<button type="button" class="pr ${S.preset === k ? "sel" : ""}" data-act="preset" data-v="${k}"><b>${t}</b><small>${s}</small></button>`).join("")}</div>
+  <div class="card">${slider("dollar", "Донат", "donate", 0, 100000, 1000, v => fmt(v))}<div class="sep"></div>${slider("dollar", "Игровые деньги", "money", 0, 500, 5, v => v + " млн")}<div class="sep"></div>
+    <div class="row"><div class="ico">${I.star}</div><div class="fb"><label style="font-size:17px;color:#e6e7e9;margin:0">VIP-статус</label><div class="ss" id="vipSub">Уровень VIP ${S.vipLevel}</div></div>${S.vip ? stepper("vipLevel", 1, 5) : ""}<button type="button" class="sw ${S.vip ? "on" : ""}" data-act="vip"></button></div><div class="sep"></div>
+    <div class="row"><div class="ico">${I.chart}</div><div class="fb"><label style="font-size:17px;color:#e6e7e9;margin:0">Уровень персонажа</label><div class="ss">С какого уровня начинает игрок</div></div>${stepper("level", 1, 100)}</div></div>
+  <p class="note">Слишком щедрый старт убивает экономику: игрокам быстро становится скучно. Для нового проекта лучше «Стандарт».</p>`;
+}
+function body3() {
+  const L = [["tg", "Telegram", "plane", "t.me/твой_канал"], ["vk", "ВКонтакте", "vk", "vk.com/твоя_группа"], ["site", "Сайт", "globe", "https://сайт.ру"]];
+  return `<div class="card">${L.map(([k, t, ic, ph]) => `<div class="row"><div class="ico g">${I[ic]}</div><div class="fb"><label style="font-size:17px;color:#e6e7e9;margin:0 0 2px">${t}</label>
+    ${S.links[k].on ? `<div class="inwrap"><input class="in" data-link="${k}" placeholder="${ph}" value="${esc(S.links[k].v)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>` : `<div class="ss" style="font-size:18px;color:#9a9ca1">Не показывать</div>`}</div>
+    <button type="button" class="sw ${S.links[k].on ? "on" : ""}" data-act="link" data-v="${k}"></button></div>`).join("")}</div><div id="msg"></div>
+  <p class="note">Сайт показывается в сообщениях про донат. Если сайта нет, включи хотя бы Telegram — игроки будут знать, куда писать.</p>`;
+}
+function body4() {
+  return `<div class="card">${field("user", "Твой ник в игре", "owner", "Ivan_Petrov", {max: 24})}</div><div id="msg"></div>
+  <div class="hint" id="hint"><div class="hint-h" data-act="hint"><div class="ico">${I.crown}</div><div class="fb"><div class="tt">Что даёт 13 уровень</div><div class="ss" style="white-space:nowrap">Все админ-команды, выдача доната…</div></div></div>
+    <div class="hint-b">Максимальный уровень администратора: все команды, выдача доната и валюты, бан и кик, управление другими админами и настройками сервера.</div></div>
+  <p class="note">Заходи на сервер именно с этим ником: права выдаются при первом входе.</p>`;
+}
+function body5() {
+  const eye = `<button type="button" class="circ" data-act="eye">${showPass ? I.eyeoff : I.eye}</button>`;
+  const tabs = `<div class="tabs"><button type="button" data-act="mode" data-v="bot" class="${S.mode === "bot" ? "on" : ""}">Бот зальёт сам</button><button type="button" data-act="mode" data-v="archive" class="${S.mode === "archive" ? "on" : ""}">Скачаю архив</button></div>`;
+  if (S.mode === "archive") return tabs + `<div class="card"><div class="row" style="padding:20px 14px"><div class="ico" style="width:44px;height:44px;border-radius:14px">${I.file}</div><div class="fb"><div class="tt" style="font-size:19px">Бот пришлёт архив мода и базу</div><div class="ss" style="font-size:16px">Зальёшь по FTP сам и импортируешь database.sql</div></div></div></div><p class="note">Так дольше, зато не нужно давать доступы.</p>`;
+  return `${tabs}<div class="sec">FTP · раздел «FTP»</div><div class="card">${field("upload", "FTP-хост", "ftp_host", "185.207.214.37:21")}${field("user", "Логин", "ftp_login", "логин")}${field("key", "Пароль", "ftp_pass", "пароль", {secret: 1, after: eye})}</div>
+    <button class="btn-sm" type="button" data-act="checkftp">Проверить FTP</button><div id="msgftp"></div>
+    <div class="sec">MySQL · раздел «Базы данных»</div><div class="card">${field("db", "Хост для мода", "db_host", "127.0.0.1")}${field("user", "Логин", "db_login", "логин")}${field("key", "Пароль", "db_pass", "пароль", {secret: 1})}${field("db", "Имя базы", "db_name", "имя базы")}${field("link", "Ссылка phpMyAdmin · по желанию", "pma", "https://…")}</div>
+    <button class="btn-sm" type="button" data-act="checkdb">Проверить базу</button><div id="msgdb"></div><div id="msg"></div>
+    ${hint("Где взять FTP и MySQL", "В панели хостинга открой разделы «FTP» и «Базы данных»: хост, логин и имя базы указаны там. Если пароль забыл — сбрось и задай новый.", null)}
+    <p class="note">Пароли не сохраняются: бот использует их только для заливки и сразу удаляет. Старые таблицы в этой базе будут удалены — бери отдельную базу.</p>`;
+}
+const BODY = [body0, body1, body2, body3, body4, body5];
+
+function linksSub() { const a = [["tg", "Telegram"], ["vk", "ВКонтакте"], ["site", "Сайт"]].filter(([k]) => S.links[k].on).map(x => x[1]); return a.length ? a.join(", ") : "Без ссылок"; }
+function reviewRows() {
+  const row = (ic, t, s, to) => `<div class="row" style="padding:16px 14px"><div class="ico" style="width:44px;height:44px;border-radius:14px">${ic}</div><div class="fb"><div class="tt" style="font-size:20px">${t}</div><div class="ss" style="font-size:17px">${s}</div></div><button class="edit" data-act="edit" data-v="${to}">${I.pen}</button></div>`;
+  return `<div class="card">${[
+    row(I.server, "Сервер", esc(S.server), 0),
+    row(I.tag, "Название и цвет", `${esc(S.name.toLowerCase())} <span class="dot" style="background:${S.color}"></span>`, 1),
+    row(I.gift, "Старт игрока", `${PRESETS[S.preset] ? PRESETS[S.preset][0] : "Свой"} · ${fmt(S.donate)} доната, ${S.money} мл…`, 2),
+    row(I.drop, "Иконка", S.icon ? "Своя" : "Стандартная", 1),
+    row(I.globe, "Ссылки", linksSub(), 3),
+    row(I.user, "Владелец", esc(S.owner) + " · 13 уровень", 4),
+    row(I.upload, "Хостинг", S.mode === "bot" ? "Бот зальёт по FTP" : "Скачаю архив", 5),
+  ].join('<div class="sep"></div>')}</div>`;
+}
+function reviewHtml() {
+  return `<div class="eyebrow" style="margin-top:6px">Последняя проверка</div><div class="big-t">Всё верно?</div><p class="sub">После сборки поменять можно только новой сборкой</p>
+  <div class="pv" style="--c:${S.color};margin-top:18px"><div class="top"><span>ТВОЙ ПРОЕКТ</span><span>БЕСПЛАТНО</span></div>
+    <div><div class="nm" style="font-size:44px">${esc(nameShow())}</div><div class="bt" style="margin-top:8px;font-size:16px"><span>Владелец ${esc(S.owner)}</span><span>${esc(S.server)}</span></div></div></div>${reviewRows()}`;
+}
+function buildHtml() {
+  const st = result || {stage: 0, progress: 0, status: "queued"};
+  const stages = [["Готовлю чистый мод", "belyash.amx"], ["Записываю настройки", "бонусы, ник"], ["Отправляю архив и файл для APK", "belyash_mod.zip"]];
+  const sub = st.status === "error" ? esc(st.error || "Ошибка сборки") : st.status === "queued" ? "Жду очереди · обычно несколько секунд" : "Собираю проект · окно можно не закрывать";
+  const C = 2 * Math.PI * 78, off = C * (1 - (st.progress || 0) / 100);
+  return `<div class="head" style="margin-top:6px"><div><h1 style="font-size:34px">${esc(nameShow())}</h1></div><span class="badge" style="margin-top:12px"><i></i><span>${st.status === "error" ? "Ошибка" : "Сборка"}</span></span></div><p class="sub">${sub}</p>
+  <div class="ring"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="78" fill="none" stroke="#1c1d1f" stroke-width="22"/><circle cx="90" cy="90" r="78" fill="none" stroke="#3ee37a" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" style="transition:stroke-dashoffset .6s"/></svg><div class="pc">${st.progress || 0}%</div></div>
+  <div class="card" style="margin-top:34px">${stages.map(([t, f], k) => `<div class="stg ${k < st.stage ? "done" : k === st.stage && st.status !== "error" ? "cur" : ""}"><div class="ind">${k < st.stage ? I.check : ""}</div><b>${t}</b><em>${f}</em></div>`).join("")}</div>
+  <p class="note" style="font-size:16px">Обычно это пара минут. Итог и файл бот пришлёт в чат, даже если закрыть это окно.</p>`;
+}
+function doneHtml() {
+  const todo = [];
+  if (S.mode === "archive") todo.push("Залей архив из чата по FTP и импортируй database.sql");
+  todo.push("Перезапусти сервер в панели хостинга", "Открой базовый APK в MT Manager → папка assets", "Закинь belyash_config.txt из чата с заменой", "Подпиши, установи и заходи");
+  const r = (ic, t, s) => `<div class="row" style="padding:16px 14px"><div class="ico" style="width:44px;height:44px;border-radius:14px">${ic}</div><div class="fb"><div class="tt" style="font-size:20px">${t}</div><div class="ss" style="font-size:16px">${s}</div></div></div>`;
+  return `<div class="head" style="margin-top:6px"><div><h1 style="font-size:34px">${esc(nameShow())}</h1><p class="sub" style="font-size:18px">${esc(S.server)}</p></div><span class="badge ok" style="margin-top:12px"><i></i><span>Готов</span></span></div>
+  <div class="card">${r(I.file, "Архив мода и база", S.mode === "bot" && !(result && result.warn) ? "В чате с ботом · залит по FTP" : "Уже в чате с ботом")}<div class="sep"></div>${r(I.file, "belyash_config.txt", "Файл для приложения · уже в чате")}<div class="sep"></div>${r(I.crown, esc(S.owner), "13 уровень админа при первом входе")}</div>
+  ${result && result.warn ? `<p class="err">${esc(result.warn)}</p>` : ""}
+  <div class="sec" style="font-size:16px">Осталось сделать</div><div class="card" style="margin-top:8px">${todo.map((t, k) => `<div class="row" style="padding:14px"><div class="num">${k + 1}</div><div class="todo">${esc(t)}</div></div>`).join('<div class="sep"></div>')}</div>`;
+}
+
+function render(dir) {
+  let html;
+  if (view < N) html = projectHeader() + head(`Шаг ${view + 1} из ${N}`, META[view][0], META[view][1], badgeHtml(!stepErr(view))) + BODY[view]();
+  else if (view === REVIEW) html = reviewHtml();
+  else if (view === BUILD) html = buildHtml();
+  else html = doneHtml();
+  $("#app").innerHTML = `<div class="${dir === undefined ? "" : "enter"} ${dir < 0 ? "back" : ""}" id="view">${html}</div>`;
+  $("#nextLbl").textContent = view === 5 ? "Проверить всё" : view === REVIEW ? "Собрать проект" : view === DONE ? "Вернуться в чат" : "Дальше";
+  $("#bottom").style.display = view === BUILD ? "none" : "block";
+  if (tg) { (view > 0 && view <= REVIEW) ? tg.BackButton.show() : tg.BackButton.hide(); }
+}
+function go(v, dir) { view = v; render(dir === undefined ? 1 : dir); window.scrollTo(0, 0); }
+
+function live() {
+  if ($("#pname")) {
+    $("#pname").textContent = nameShow(); $("#paddr").textContent = S.server.trim() || "адрес не указан"; $("#paddr").classList.toggle("empty", !S.server.trim());
+    $("#tile").innerHTML = S.icon ? `<img src="${S.icon}">` : esc(S.name.trim()[0] || "B");
+  }
+  const b = $("#badge"); if (b) { const ok = !stepErr(view); b.classList.toggle("ok", ok); b.lastChild.textContent = ok ? "Готово" : "Нужно"; }
+  if ($("#pv") && view === 1) { $("#pvname").innerHTML = previewHtml(); $("#pvip").textContent = S.server.trim(); $("#cnt").textContent = S.name.length + "/22"; }
+}
+function setMsg(id, text, kind) { const m = $(id); if (m) m.innerHTML = text ? `<div class="${kind}">${esc(text)}</div>` : ""; }
+function shake() { const c = $("#view .card"); if (c) { c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } haptic("error"); }
+
+/* ---------- события ---------- */
+const appEl = $("#app");
+appEl.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.k) { S[t.dataset.k] = t.value; setMsg("#msg", ""); live(); }
+  else if (t.dataset.link) { S.links[t.dataset.link].v = t.value; live(); }
+  else if (t.dataset.slider) {
+    const k = t.dataset.slider; S[k] = +t.value; S.preset = "";
+    t.style.setProperty("--p", ((t.value - t.min) / (t.max - t.min) * 100) + "%");
+    $("#v_" + k).textContent = k === "donate" ? fmt(S[k]) : S[k] + " млн";
+    document.querySelectorAll(".pr").forEach(x => x.classList.remove("sel"));
+  }
+});
+appEl.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); next(); } });
+appEl.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, v = el.dataset.v;
+  if (a === "hint") $("#hint").classList.toggle("open");
+  else if (a === "hosting") tg ? tg.openLink(HOSTING_URL) : window.open(HOSTING_URL, "_blank");
+  else if (a === "checksrv") { const er = S.server.trim() ? chkServer(S.server.trim()) : "Поле не заполнено"; er ? (setMsg("#msg", er, "err"), shake()) : (setMsg("#msg", "✓ Адрес выглядит верно", "okm"), haptic("success")); }
+  else if (a === "color") { S.color = v; document.querySelectorAll(".colors button").forEach(b => b.classList.toggle("sel", b.dataset.v === v)); $("#pv").style.setProperty("--c", v); }
+  else if (a === "icon") $("#file").click();
+  else if (a === "preset") { S.preset = v; Object.assign(S, PRESETS[v][2]); render(); }
+  else if (a === "vip") { S.vip = !S.vip; render(); }
+  else if (a === "inc" || a === "dec") {
+    const k = el.dataset.k; S[k] = a === "inc" ? Math.min(+el.dataset.max, S[k] + 1) : Math.max(+el.dataset.min, S[k] - 1); S.preset = "";
+    $("#s_" + k).textContent = S[k]; if (k === "vipLevel") $("#vipSub").textContent = "Уровень VIP " + S[k];
+    document.querySelectorAll(".pr").forEach(x => x.classList.remove("sel"));
+  }
+  else if (a === "link") { S.links[v].on = !S.links[v].on; render(); const i = $(`[data-link="${v}"]`); i && i.focus(); }
+  else if (a === "mode") { S.mode = v; render(); }
+  else if (a === "eye") { showPass = !showPass; document.querySelectorAll('input[data-k$="_pass"]').forEach(i => i.type = showPass ? "text" : "password"); el.innerHTML = showPass ? I.eyeoff : I.eye; }
+  else if (a === "checkftp") await checkFtp(el);
+  else if (a === "checkdb") { const er = dbErr(); er ? (setMsg("#msgdb", er, "err"), haptic("error")) : (setMsg("#msgdb", "✓ Данные заполнены верно. Доступ к базе проверится при сборке.", "okm"), haptic("success")); }
+  else if (a === "edit") { fromReview = true; go(+v); }
+});
+$("#file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 192; const x = c.getContext("2d");
+    const s = Math.min(img.width, img.height); x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 192, 192);
+    S.icon = c.toDataURL("image/png"); render(); };
+  img.src = URL.createObjectURL(f); e.target.value = "";
+});
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({initData: tg ? tg.initData : "", ...body})});
+  return r.json();
+}
+function setLoad(on) { busy = on; $("#next").classList.toggle("load", on); }
+async function checkFtp(btn) {
+  const er = ftpErr();
+  if (er) { setMsg("#msgftp", er, "err"); haptic("error"); return false; }
+  if (btn) btn.textContent = "Проверяю…";
+  setMsg("#msgftp", "");
+  try {
+    const j = await post("/api/check-ftp", {host: S.ftp_host.trim(), login: S.ftp_login, password: S.ftp_pass});
+    if (!j.ok) throw new Error(j.error || "Не удалось войти");
+    setMsg("#msgftp", "✓ FTP работает", "okm"); haptic("success"); return true;
+  } catch (e) { setMsg("#msgftp", e.message === "Failed to fetch" ? "Нет связи с ботом" : e.message, "err"); haptic("error"); return false; }
+  finally { if (btn) btn.textContent = "Проверить FTP"; }
+}
+
+async function next() {
+  if (busy) return;
+  if (view < N) {
+    const er = stepErr(view);
+    if (er) { setMsg("#msg", er, "err"); shake(); return; }
+    if (view === 5 && S.mode === "bot") { setLoad(true); const ok = await checkFtp(); setLoad(false); if (!ok) return; }
+    if (view === 0) S.server = S.server.trim();
+    const to = fromReview || view === N - 1 ? REVIEW : view + 1; if (to === REVIEW) fromReview = false; go(to);
+  } else if (view === REVIEW) await submit();
+  else if (view === DONE && tg) tg.close();
+}
+async function submit() {
+  setLoad(true);
+  try {
+    const j = await post("/api/submit", {data: {...S, name: S.name.trim(), owner: S.owner.trim(), server: S.server.trim()}});
+    if (!j.ok) throw new Error(j.error || "Ошибка");
+    S.pid = j.id; result = {status: "queued", progress: 0, stage: 0}; go(BUILD); poll();
+  } catch (e) { haptic("error"); alert(e.message === "Failed to fetch" ? "Нет связи с ботом" : e.message); }
+  finally { setLoad(false); }
+}
+async function poll() {
+  clearTimeout(pollT);
+  try {
+    const j = await post("/api/status", {id: S.pid});
+    if (j.ok) {
+      result = j;
+      if (j.status === "done") { haptic("success"); go(DONE); return; }
+      if (view === BUILD) $("#view").innerHTML = buildHtml();
+      if (j.status === "error") return;
+    }
+  } catch (e) {}
+  pollT = setTimeout(poll, 1200);
+}
+
+$("#next").addEventListener("click", next);
+if (tg) tg.BackButton.onClick(() => {
+  if (view === REVIEW) { fromReview = false; go(N - 1, -1); }
+  else if (fromReview) { fromReview = false; go(REVIEW, -1); }
+  else go(Math.max(0, view - 1), -1);
+});
+render();
+</script>
+</body>
+</html>
