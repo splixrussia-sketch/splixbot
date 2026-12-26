@@ -1,0 +1,4 @@
+.env
+bot.db
+files/
+__pycache__/
